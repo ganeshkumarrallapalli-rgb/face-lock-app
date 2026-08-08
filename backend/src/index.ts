@@ -1,15 +1,16 @@
+import 'dotenv/config';
 import express from 'express';
 import cors from 'cors';
-import dotenv from 'dotenv';
 import cookieParser from 'cookie-parser';
 import rateLimit from 'express-rate-limit';
 import authRoutes from './routes/auth.routes';
 
-// Load environment variables
-dotenv.config();
-
 const app = express();
-const PORT = process.env.PORT || 5000;
+const PORT = Number(process.env.PORT || 5000);
+const allowedOrigins = (process.env.FRONTEND_URLS || process.env.FRONTEND_URL || '')
+  .split(',')
+  .map((origin) => origin.trim())
+  .filter(Boolean);
 
 // Rate limiting for auth endpoints
 const authLimiter = rateLimit({
@@ -23,7 +24,13 @@ const authLimiter = rateLimit({
 // Enable CORS with credentials support (required for cookies)
 app.use(
   cors({
-    origin: ['http://localhost:5173', 'http://127.0.0.1:5173'],
+    origin: (origin, callback) => {
+      if (!origin || allowedOrigins.length === 0 || allowedOrigins.includes(origin)) {
+        callback(null, true);
+      } else {
+        callback(new Error('Origin is not allowed by CORS'));
+      }
+    },
     credentials: true,
     methods: ['GET', 'POST', 'PUT', 'DELETE'],
     allowedHeaders: ['Content-Type', 'Authorization'],
@@ -48,7 +55,16 @@ app.get('/health', (req, res) => {
   res.status(200).json({ status: 'ok', service: 'node-backend' });
 });
 
+app.use((req, res) => {
+  res.status(404).json({ message: 'Route not found', path: req.path });
+});
+
+app.use((error: Error, req: express.Request, res: express.Response, next: express.NextFunction) => {
+  console.error('[API ERROR]', error);
+  res.status(500).json({ message: 'Internal server error' });
+});
+
 // Start listening
-app.listen(PORT, () => {
+app.listen(PORT, '0.0.0.0', () => {
   console.log(`Node backend running on port ${PORT}`);
 });

@@ -32,7 +32,8 @@ function App() {
     setToasts((prev) => prev.filter((t) => t.id !== id));
   };
 
-  const handleLoginSuccess = () => {
+  const handleLoginSuccess = (token: string) => {
+    localStorage.setItem('authToken', token);
     localStorage.setItem('isAuthenticated', 'true');
     setIsAuthenticated(true);
   };
@@ -43,6 +44,7 @@ function App() {
     } catch (err) {
       console.error('Logout error:', err);
     }
+    localStorage.removeItem('authToken');
     localStorage.removeItem('isAuthenticated');
     setIsAuthenticated(false);
   };

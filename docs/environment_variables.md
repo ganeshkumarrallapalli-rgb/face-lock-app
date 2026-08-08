@@ -21,4 +21,4 @@ These client-side environment variables configures Vite during compilation.
 
 | Variable Name | Required | Default Value | Description |
 |---|---|---|---|
-| `VITE_API_URL` | No | `http://localhost:5000/api` | The Express backend API route url that Axios uses to send requests. |
+| `VITE_API_URL` | No | `/api` | The Express backend API route URL. Set this to the public backend URL ending in `/api` when frontend and backend are deployed separately. |
